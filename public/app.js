@@ -251,7 +251,7 @@ function plain(html) {
   scrollTo(0, 0);
 }
 function loginView() {
-  plain(`<h1>Carnet EV</h1><form class="card" id="f" style="margin-top:14px"><label>Mot de passe<input type="password" name="password" autocomplete="current-password" required></label><button class="wide primary">Ouvrir</button></form><p class="muted small"><a href="/?demo=1">Voir la démo avec des données fictives</a></p>`);
+  plain(`<h1>Carnet EV</h1><form class="card" id="f" style="margin-top:14px"><input name="username" value="Carnet EV" autocomplete="username" readonly hidden><label>Mot de passe<input type="password" name="password" autocomplete="current-password" required></label><button class="wide primary">Ouvrir</button></form><p class="muted small"><a href="/?demo=1">Voir la démo avec des données fictives</a></p>`);
   const f = document.getElementById("f");
   f.onsubmit = (e) => { e.preventDefault(); busy(f.querySelector("button"), async () => { await api("/api/login", { password: f.password.value }); start(); })(); };
 }

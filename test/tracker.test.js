@@ -1,24 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { DatabaseSync } from "node:sqlite";
 import { tick } from "../src/cron.js";
 import { acquireLock, ensureSchema, getKv, setKv } from "../src/db.js";
 import { budget, health } from "../src/tracker.js";
+import { d1 } from "./d1.js";
 
-// Imitation minimale de Cloudflare D1.
-function d1() {
-  const db = new DatabaseSync(":memory:");
-  const prepare = (sql, args = []) => ({
-    bind: (...a) => {
-      assert.ok(a.every((x) => x !== undefined && typeof x !== "boolean"), `paramètre refusé par D1 : ${sql} ${JSON.stringify(a)}`);
-      return prepare(sql, a);
-    },
-    run: async () => ({ meta: { changes: Number(db.prepare(sql).run(...args).changes) } }),
-    all: async () => ({ results: db.prepare(sql).all(...args) }),
-    first: async () => db.prepare(sql).get(...args) ?? null,
-  });
-  return { prepare, raw: db, batch: async (l) => { db.exec("BEGIN"); const r = []; for (const s of l) r.push(await s.run()); db.exec("COMMIT"); return r; } };
-}
 const MI = 1.609344, MIN = 60_000, T0 = Date.UTC(2026, 11, 10, 7, 0);
 
 async function world() {

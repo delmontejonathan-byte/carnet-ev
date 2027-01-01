@@ -30,6 +30,13 @@ async function loggedIn(req, env) {
   return !!m && Number(m[1]) > Date.now() && same(m[2], await sign(env.APP_PASSWORD, `session:${m[1]}`));
 }
 
+// Valable un an, et renouvelé à chaque ouverture de l'app : on ne ressaisit le mot de passe qu'après un an d'absence.
+// Lax et non Strict : l'app s'ouvre aussi depuis le widget ou un lien. Les écritures restent protégées par le contrôle d'origine.
+async function sessionCookie(env, now) {
+  const exp = now + 365 * 86400_000;
+  return { "set-cookie": `__Host-s=${exp}.${await sign(env.APP_PASSWORD, `session:${exp}`)}; Path=/; Max-Age=31536000; HttpOnly; Secure; SameSite=Lax` };
+}
+
 async function login(req, env) {
   const db = env.DB, now = Date.now();
   const key = `fail:${req.headers.get("cf-connecting-ip") || "local"}`;
@@ -41,10 +48,7 @@ async function login(req, env) {
     throw new HttpError(401, "Mot de passe incorrect.");
   }
   await delKv(db, key);
-  const exp = now + 365 * 86400_000;
-  return json({ ok: true }, 200, {
-    "set-cookie": `__Host-s=${exp}.${await sign(env.APP_PASSWORD, `session:${exp}`)}; Path=/; Max-Age=31536000; HttpOnly; Secure; SameSite=Strict`,
-  });
+  return json({ ok: true }, 200, await sessionCookie(env, now));
 }
 
 async function newPublicKey() {
@@ -127,7 +131,8 @@ async function route(req, env, url) {
     return app?.publicKey ? new Response(app.publicKey, { headers: { "content-type": "application/x-pem-file" } }) : json({ error: "Pas encore configuré" }, 404);
   }
   if (path === "/api/session") {
-    return json({ passwordSet: passwordOk(env), loggedIn: passwordOk(env) && (await loggedIn(req, env)) });
+    const ok = passwordOk(env) && (await loggedIn(req, env));
+    return json({ passwordSet: passwordOk(env), loggedIn: ok }, 200, ok ? await sessionCookie(env, Date.now()) : {});
   }
   if (!passwordOk(env)) throw new HttpError(503, "APP_PASSWORD manquant (10 caractères minimum).");
   if (!get && (req.headers.get("origin") ?? origin) !== origin) throw new HttpError(403, "Origine refusée.");
@@ -168,7 +173,7 @@ async function route(req, env, url) {
   if (path === "/api/widget/script" && get) {
     return json({ script: widgetScript(origin, await sign(env.APP_PASSWORD, "widget")) });
   }
-  if (path === "/api/logout" && !get) return json({ ok: true }, 200, { "set-cookie": "__Host-s=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict" });
+  if (path === "/api/logout" && !get) return json({ ok: true }, 200, { "set-cookie": "__Host-s=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax" });
 
   // ---- Configuration ----
   if (path === "/api/setup" && get) {
