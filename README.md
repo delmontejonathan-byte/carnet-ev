@@ -24,6 +24,8 @@ Accès **en lecture seule** : l'app ne peut pas commander la voiture.
 5. **Écran d'accueil** : Partager › Sur l'écran d'accueil.
 6. **Réglages** : renseigne l'autonomie à 100 % de la voiture neuve, sinon la santé de batterie ne peut pas être calculée.
 
+**Widget** : Réglages › Widget iPhone donne un script à coller dans l'app gratuite Scriptable.
+
 Démo sans compte Tesla : ajoute `/?demo=1` à l'adresse.
 
 ## À savoir

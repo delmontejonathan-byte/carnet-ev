@@ -215,7 +215,8 @@ async function batteryView(ok) {
 
 // ---- Réglages ----
 async function settingsView(ok) {
-  const d = await api("/api/summary"), s = d.settings, v = (x) => (has(x) ? String(x).replace(".", ",") : "");
+  const [d, w] = await Promise.all([api("/api/summary"), api("/api/widget/script").catch(() => null)]);
+  const s = d.settings, v = (x) => (has(x) ? String(x).replace(".", ",") : "");
   if (!ok()) return;
   view.innerHTML = `<h1>Réglages</h1><form class="card" id="f" style="margin-top:14px">
       <label>Autonomie à 100 % quand la voiture était neuve (km)<input name="newRange" inputmode="decimal" value="${v(s.newRange)}" placeholder="ex. 435"></label>
@@ -225,6 +226,8 @@ async function settingsView(ok) {
       <button class="wide primary">Enregistrer</button></form>
     <div class="card"><b>Relevés ce mois-ci : ${n0(d.budget.used)} sur ${n0(d.budget.cap)}</b><div class="meter"><i style="width:${Math.min(100, (d.budget.used / d.budget.cap) * 100)}%"></i></div>
       <p class="muted small">Tesla offre 10 $ par mois, soit 5 000 relevés (500 pour 1 $). L'app s'arrête à ton plafond, et ralentit avant si le mois va vite.${d.budget.slow > 1 ? " <b>Elle est ralentie en ce moment.</b>" : ""} Vérifie la consommation réelle sur developer.tesla.com.</p></div>
+    ${w ? `<div class="card"><b>Widget iPhone</b><ol class="small"><li>Installe l'app gratuite <a href="https://apps.apple.com/app/scriptable/id1405459188" target="_blank" rel="noopener">Scriptable</a>.</li><li>Copie le script, puis colle-le dans un nouveau script Scriptable (+) nommé « Carnet EV ».</li><li>Ajoute un widget Scriptable à l'écran d'accueil, garde le doigt dessus, puis Modifier le widget › Script › Carnet EV.</li></ol>
+      <button class="wide primary" data-copy="${esc(w.script)}">Copier le script</button><p class="muted small">Ne le partage pas : il contient une clé qui donne accès à la batterie et au kilométrage, pas à la position. Si tu changes de mot de passe, il faudra le recopier.</p></div>` : ""}
     <div class="card"><b>Exporter mes données</b><p style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px"><a class="btn soft" href="/api/export/drives.csv">Trajets</a><a class="btn soft" href="/api/export/charges.csv">Charges</a></p></div>
     <div class="card" style="display:grid;gap:10px"><button class="soft" id="redo">Reconnecter Tesla ou changer de voiture</button><button class="soft" id="out">Verrouiller l'app</button></div>`;
   const f = document.getElementById("f");

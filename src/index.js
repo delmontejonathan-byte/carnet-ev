@@ -2,6 +2,7 @@ import { acquireLock, delKv, ensureSchema, getKv, releaseLock, setKv } from "./d
 import { authorizeUrl, exchangeCode, listVehicles, registerPartner } from "./tesla.js";
 import { budget, efficiency, health } from "./tracker.js";
 import { DEFAULTS, tick } from "./cron.js";
+import { widgetScript } from "./widget.js";
 
 const json = (data, status = 200, headers = {}) =>
   new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json", "cache-control": "no-store", ...headers } });
@@ -150,7 +151,23 @@ async function route(req, env, url) {
     }
   }
 
+  // Widget iOS : clé à part, qui ne donne accès qu'à ces quelques valeurs (jamais à la position).
+  if (path === "/api/widget" && get) {
+    const key = (req.headers.get("authorization") || "").replace(/^Bearer /, "");
+    if (!same(key, await sign(env.APP_PASSWORD, "widget"))) throw new HttpError(401, "Clé du widget invalide : recopie le script depuis Réglages.");
+    const app = await getKv(db, "app", {});
+    const st = await getKv(db, `state:${app.vin}`, {}), s = st.last;
+    if (!s) throw new HttpError(404, "Pas encore de relevé.");
+    return json({
+      name: s.name || "Ma Tesla", level: s.level, range: s.range, odo: s.odo, ts: s.ts,
+      driving: !!st.drive, charging: !!st.charge, power: st.charge ? s.chargerPower : null,
+    });
+  }
+
   if (!(await loggedIn(req, env))) throw new HttpError(401, "Non connecté.");
+  if (path === "/api/widget/script" && get) {
+    return json({ script: widgetScript(origin, await sign(env.APP_PASSWORD, "widget")) });
+  }
   if (path === "/api/logout" && !get) return json({ ok: true }, 200, { "set-cookie": "__Host-s=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict" });
 
   // ---- Configuration ----
