@@ -26,15 +26,19 @@ const same = (a, b) => {
 const passwordOk = (env) => typeof env.APP_PASSWORD === "string" && env.APP_PASSWORD.length >= 10;
 
 async function loggedIn(req, env) {
-  const m = /(?:^|; )__Host-s=(\d+)\.([0-9a-f]{64})/.exec(req.headers.get("cookie") || "");
-  return !!m && Number(m[1]) > Date.now() && same(m[2], await sign(env.APP_PASSWORD, `session:${m[1]}`));
+  // Le cookie, ou à défaut la copie gardée par l'app : certains téléphones perdent le cookie à la fermeture.
+  const found = [/(?:^|; )__Host-s=(\d+)\.([0-9a-f]{64})/.exec(req.headers.get("cookie") || ""), /^(\d+)\.([0-9a-f]{64})$/.exec(req.headers.get("x-session") || "")];
+  for (const m of found) {
+    if (m && Number(m[1]) > Date.now() && same(m[2], await sign(env.APP_PASSWORD, `session:${m[1]}`))) return true;
+  }
+  return false;
 }
 
 // Valable un an, et renouvelé à chaque ouverture de l'app : on ne ressaisit le mot de passe qu'après un an d'absence.
 // Lax et non Strict : l'app s'ouvre aussi depuis le widget ou un lien. Les écritures restent protégées par le contrôle d'origine.
-async function sessionCookie(env, now) {
-  const exp = now + 365 * 86400_000;
-  return { "set-cookie": `__Host-s=${exp}.${await sign(env.APP_PASSWORD, `session:${exp}`)}; Path=/; Max-Age=31536000; HttpOnly; Secure; SameSite=Lax` };
+async function newSession(env, now) {
+  const exp = now + 365 * 86400_000, token = `${exp}.${await sign(env.APP_PASSWORD, `session:${exp}`)}`;
+  return { token, cookie: { "set-cookie": `__Host-s=${token}; Path=/; Max-Age=31536000; HttpOnly; Secure; SameSite=Lax` } };
 }
 
 async function login(req, env) {
@@ -48,7 +52,8 @@ async function login(req, env) {
     throw new HttpError(401, "Mot de passe incorrect.");
   }
   await delKv(db, key);
-  return json({ ok: true }, 200, await sessionCookie(env, now));
+  const s = await newSession(env, now);
+  return json({ ok: true, token: s.token }, 200, s.cookie);
 }
 
 async function newPublicKey() {
@@ -132,7 +137,8 @@ async function route(req, env, url) {
   }
   if (path === "/api/session") {
     const ok = passwordOk(env) && (await loggedIn(req, env));
-    return json({ passwordSet: passwordOk(env), loggedIn: ok }, 200, ok ? await sessionCookie(env, Date.now()) : {});
+    const s = ok ? await newSession(env, Date.now()) : null;
+    return json({ passwordSet: passwordOk(env), loggedIn: ok, token: s?.token }, 200, s?.cookie);
   }
   if (!passwordOk(env)) throw new HttpError(503, "APP_PASSWORD manquant (10 caractères minimum).");
   if (!get && (req.headers.get("origin") ?? origin) !== origin) throw new HttpError(403, "Origine refusée.");

@@ -128,6 +128,7 @@ Le widget affiche la batterie et l'autonomie sans ouvrir l'app. Fais cette étap
 | « Connexion expirée, recommence » | Touche de nouveau **Se connecter à Tesla**, et termine en moins de 15 minutes. |
 | « La position n'est pas autorisée » | **Réglages › Reconnecter Tesla**, puis coche la localisation du véhicule. |
 | Aucun relevé | La voiture dort et l'app ne la réveille jamais. Ouvre une portière. |
+| Mot de passe redemandé à chaque ouverture | Quitte la navigation privée de Safari, et n'utilise pas « Verrouiller l'app » dans Réglages : ce bouton te déconnecte. |
 | Mot de passe redemandé depuis le widget | Normal la première fois : l'icône et le navigateur ont chacun leur connexion. |
 | Le widget affiche « Clé du widget invalide » | Copie de nouveau le script depuis Réglages et remplace l'ancien dans Scriptable. |
 | Le widget affiche « Pas encore de relevé » | Réveille la voiture en ouvrant une portière, puis attends quelques minutes. |

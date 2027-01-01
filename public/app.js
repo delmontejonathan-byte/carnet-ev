@@ -4,12 +4,20 @@ const view = document.getElementById("view"), tabs = document.getElementById("ta
 const isDemo = new URLSearchParams(location.search).has("demo");
 const demo = isDemo ? (await import("./demo.js")).demo : null;
 
+// Copie de la connexion, au cas où le téléphone perdrait le cookie.
+const saved = {
+  get() { try { return localStorage.getItem("session"); } catch { return null; } },
+  set(t) { try { t ? localStorage.setItem("session", t) : localStorage.removeItem("session"); } catch { /* stockage bloqué : le cookie suffit */ } },
+};
+
 async function api(path, body) {
   if (demo) return demo(path);
-  const res = await fetch(path, body === undefined ? {} : { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  const headers = saved.get() ? { "x-session": saved.get() } : {};
+  const res = await fetch(path, body === undefined ? { headers } : { method: "POST", headers: { ...headers, "content-type": "application/json" }, body: JSON.stringify(body) });
   const data = await res.json().catch(() => ({ error: `Erreur ${res.status}` }));
   if (res.status === 401 && path !== "/api/login") { loginView(); throw new Error("Session expirée."); }
   if (!res.ok) throw new Error(data.error || `Erreur ${res.status}`);
+  if (data.token) saved.set(data.token);
   return data;
 }
 
@@ -239,7 +247,7 @@ async function settingsView(ok) {
     })();
   };
   document.getElementById("redo").onclick = () => (isDemo ? null : setupView(true));
-  document.getElementById("out").onclick = async () => { if (!isDemo) { await api("/api/logout", {}); loginView(); } };
+  document.getElementById("out").onclick = async () => { if (!isDemo) { await api("/api/logout", {}); saved.set(null); loginView(); } };
 }
 
 // ---- Première utilisation ----
