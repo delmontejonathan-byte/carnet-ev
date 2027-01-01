@@ -74,9 +74,48 @@ Tesla demande à chaque utilisateur de créer un accès gratuit. C'est l'étape 
 
 1. **Icône :** dans Safari, touche **Partager › Sur l'écran d'accueil**. Ouvre l'app depuis cette icône et entre le mot de passe une dernière fois.
 2. **Réglages :** indique l'autonomie à 100 % de ta voiture **neuve** (sinon la santé de la batterie ne peut pas être calculée) et tes prix d'électricité.
-3. **Widget (facultatif) :** suis les trois instructions dans **Réglages › Widget iPhone**.
+3. **Widget (facultatif) :** passe à l'étape 6.
 
 🎉 C'est fini. L'app enregistre désormais tes trajets et tes charges, même fermée.
+
+## Étape 6 (facultative) : ajoute le widget
+
+Le widget affiche la batterie et l'autonomie sans ouvrir l'app. Fais cette étape **sur l'iPhone**.
+
+### A. Prépare le script
+
+1. Installe l'app gratuite [Scriptable](https://apps.apple.com/app/scriptable/id1405459188).
+2. Ouvre Carnet EV › **Réglages › Widget iPhone**, puis touche **Copier le script**.
+3. Ouvre Scriptable et touche **+** en haut à droite.
+4. Garde le doigt dans la page vide, puis touche **Coller**.
+5. Touche le nom du script en haut, et renomme-le **Carnet EV**.
+6. Touche le bouton de lecture **▶** pour l'essayer, puis enregistre avec **Done**.
+
+✅ **C'est bon si** un aperçu affiche le pourcentage de batterie.
+
+### B. Place-le sur l'écran d'accueil
+
+1. Garde le doigt sur un endroit vide de l'écran d'accueil, jusqu'à ce que les icônes bougent.
+2. Touche **Modifier** (ou **+**) en haut à gauche, puis **Ajouter un widget**.
+3. Cherche **Scriptable**, choisis la petite ou la moyenne taille, puis touche **Ajouter le widget**.
+4. Garde le doigt sur le nouveau widget et touche **Modifier le widget**.
+5. Dans **Script**, choisis **Carnet EV**, puis touche à côté pour fermer.
+
+✅ **C'est bon si** le widget affiche la batterie, l'autonomie et l'heure du dernier relevé.
+
+### C. Ou sur l'écran verrouillé
+
+1. Garde le doigt sur l'écran verrouillé, puis touche **Personnaliser › Écran verrouillé**.
+2. Touche la zone sous l'heure, cherche **Scriptable** et ajoute un widget.
+3. Touche ce widget, choisis **Carnet EV** dans **Script**, puis touche **OK**.
+
+### Bon à savoir
+
+- **Ne partage jamais le script :** il contient une clé personnelle qui donne accès à la batterie et au kilométrage, mais pas à la position.
+- L'iPhone décide du moment où le widget se met à jour, au mieux toutes les 15 minutes environ.
+- Toucher le widget ouvre Carnet EV dans le navigateur. La première fois, il faut y entrer le mot de passe.
+- Si tu changes `APP_PASSWORD`, copie de nouveau le script.
+- **Android :** Scriptable n'existe que sur iPhone et iPad, il n'y a donc pas de widget. Dans Chrome, utilise **⋮ › Ajouter à l'écran d'accueil** pour avoir au moins l'icône de l'app.
 
 ## Dépannage
 
@@ -90,6 +129,9 @@ Tesla demande à chaque utilisateur de créer un accès gratuit. C'est l'étape 
 | « La position n'est pas autorisée » | **Réglages › Reconnecter Tesla**, puis coche la localisation du véhicule. |
 | Aucun relevé | La voiture dort et l'app ne la réveille jamais. Ouvre une portière. |
 | Mot de passe redemandé depuis le widget | Normal la première fois : l'icône et le navigateur ont chacun leur connexion. |
+| Le widget affiche « Clé du widget invalide » | Copie de nouveau le script depuis Réglages et remplace l'ancien dans Scriptable. |
+| Le widget affiche « Pas encore de relevé » | Réveille la voiture en ouvrant une portière, puis attends quelques minutes. |
+| Le widget demande de choisir un script | Garde le doigt dessus › **Modifier le widget › Script › Carnet EV**. |
 | « Budget mensuel atteint » | Les relevés reprennent le mois suivant. Ne dépasse pas 5 000 relevés par mois dans Réglages pour rester dans la remise offerte par Tesla. |
 
 Toujours bloqué ? [Décris ton problème ici](https://github.com/delmontejonathan-byte/carnet-ev/issues), **sans jamais** donner ton mot de passe, ton Client Secret, le script du widget ni le numéro VIN de ta voiture.

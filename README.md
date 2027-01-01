@@ -18,7 +18,7 @@
 - **Trajets :** carte, distance, durée, vitesse, consommation
 - **Charges :** lente (AC) ou rapide (DC), kWh, puissance, coût estimé
 - **Batterie :** santé (SOH) estimée, capacité utile, évolution
-- **Widget iPhone** (avec l'app gratuite Scriptable) et **export CSV**
+- **[Widget iPhone](docs/INSTALLATION.md#étape-6-facultative--ajoute-le-widget)** (avec l'app gratuite Scriptable) et **export CSV**
 
 Elle est **en lecture seule** : elle ne peut ni ouvrir, ni démarrer, ni commander la voiture.
 
