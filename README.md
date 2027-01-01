@@ -1,32 +1,30 @@
 # Carnet EV
 
-Carnet de bord pour Tesla, à la manière de TeslaMate, sans Mac ni serveur à la maison.
-Une app web s'ajoute à l'écran d'accueil de l'iPhone ; un petit programme gratuit chez Cloudflare
-enregistre les trajets et les charges, même quand l'app est fermée.
+**Le carnet de bord gratuit de ta Tesla, sur ton iPhone.** Trajets, charges, santé de la batterie : tout s'enregistre tout seul, et tes données restent chez toi.
 
-- Voiture : batterie, autonomie, kilométrage, position, températures, pneus, verrouillage
-- Trajets : carte, distance, durée, vitesse, consommation
-- Charges : lente (AC) ou rapide (DC), kWh, puissance, coût estimé
-- Batterie : santé (SOH) estimée, capacité utile, évolution
-- Export CSV
+[![Déployer sur Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/delmontejonathan-byte/carnet-ev)
 
-Accès **en lecture seule** : l'app ne peut pas commander la voiture.
+### 👉 [Suivre le guide d'installation](docs/INSTALLATION.md) · [Essayer la démo](https://delmontejonathan-byte.github.io/carnet-ev/public/?demo=1)
 
-## Installation (depuis Safari sur l'iPhone)
+| Voiture | Trajets | Charges | Batterie |
+|---|---|---|---|
+| ![Écran Voiture](docs/images/voiture.png) | ![Écran Trajets](docs/images/trajets.png) | ![Écran Charges](docs/images/charges.png) | ![Écran Batterie](docs/images/batterie.png) |
 
-1. **Cloudflare** : crée un compte gratuit sur dash.cloudflare.com.
-2. **Déploiement** : Workers & Pages › Create › importe ce dépôt GitHub (il peut rester privé).
-   Garde le nom `carnet-ev` et la commande de déploiement `npx wrangler deploy`. La base de données est créée toute seule.
-3. **Mot de passe** : dans le Worker, Settings › Variables and Secrets › ajoute un *Secret*
-   nommé `APP_PASSWORD`, long et unique (10 caractères minimum).
-4. **App** : ouvre l'adresse `https://carnet-ev.….workers.dev`, puis suis les 3 étapes affichées
-   (accès développeur Tesla, identifiants, autorisation).
-5. **Écran d'accueil** : Partager › Sur l'écran d'accueil.
-6. **Réglages** : renseigne l'autonomie à 100 % de la voiture neuve, sinon la santé de batterie ne peut pas être calculée.
+*Captures réalisées avec des données fictives.*
 
-**Widget** : Réglages › Widget iPhone donne un script à coller dans l'app gratuite Scriptable.
+## Ce que fait l'app
 
-Démo sans compte Tesla : ajoute `/?demo=1` à l'adresse.
+- **Voiture :** batterie, autonomie, kilométrage, position, températures, pneus, verrouillage
+- **Trajets :** carte, distance, durée, vitesse, consommation
+- **Charges :** lente (AC) ou rapide (DC), kWh, puissance, coût estimé
+- **Batterie :** santé (SOH) estimée, capacité utile, évolution
+- **Widget iPhone** (avec l'app gratuite Scriptable) et **export CSV**
+
+Elle est **en lecture seule** : elle ne peut ni ouvrir, ni démarrer, ni commander la voiture.
+
+## Comment ça marche
+
+Chacun installe sa propre copie, à la manière de TeslaMate mais sans ordinateur ni serveur à la maison. Un petit programme gratuit chez Cloudflare interroge Tesla et enregistre les données, même quand l'app est fermée. L'auteur n'a accès à rien.
 
 ## À savoir
 
@@ -48,3 +46,13 @@ npm install
 ```bash
 npm test
 ```
+
+Pour essayer en local : copie `.dev.vars.example` vers `.dev.vars`, renseigne un mot de passe, puis :
+
+```bash
+npm run dev
+```
+
+## Licence
+
+[MIT](LICENSE). Projet indépendant, ni affilié à Tesla, Inc. ni approuvé par elle. « Tesla » est une marque de Tesla, Inc.

@@ -8,5 +8,18 @@
     "dev": "wrangler dev",
     "test": "node --test test/*.test.js"
   },
-  "devDependencies": { "wrangler": "4.177.0" }
+  "devDependencies": {
+    "wrangler": "4.177.0"
+  },
+  "license": "MIT",
+  "cloudflare": {
+    "bindings": {
+      "APP_PASSWORD": {
+        "description": "Le mot de passe de **ton** carnet : invente-le, long et unique (10 caractères minimum), et garde-le."
+      },
+      "DB": {
+        "description": "La base de données où seront rangés tes trajets et tes charges. Garde le nom proposé."
+      }
+    }
+  }
 }

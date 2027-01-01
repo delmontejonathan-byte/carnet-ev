@@ -251,7 +251,7 @@ function plain(html) {
   scrollTo(0, 0);
 }
 function loginView() {
-  plain(`<h1>Carnet EV</h1><form class="card" id="f" style="margin-top:14px"><input name="username" value="Carnet EV" autocomplete="username" readonly hidden><label>Mot de passe<input type="password" name="password" autocomplete="current-password" required></label><button class="wide primary">Ouvrir</button></form><p class="muted small"><a href="/?demo=1">Voir la démo avec des données fictives</a></p>`);
+  plain(`<h1>Carnet EV</h1><form class="card" id="f" style="margin-top:14px"><input name="username" value="Carnet EV" autocomplete="username" readonly hidden><label>Mot de passe<input type="password" name="password" autocomplete="current-password" required></label><button class="wide primary">Ouvrir</button></form><p class="muted small"><a href="?demo=1">Voir la démo avec des données fictives</a></p>`);
   const f = document.getElementById("f");
   f.onsubmit = (e) => { e.preventDefault(); busy(f.querySelector("button"), async () => { await api("/api/login", { password: f.password.value }); start(); })(); };
 }
@@ -272,7 +272,7 @@ async function setupView(force) {
     }).catch((e) => (box.innerHTML = note(e.message, true)));
   } else {
     plain(`${quit}${top}<div class="card"><b>1. Crée ton accès développeur Tesla (gratuit)</b>
-      <ol><li>Ouvre <a href="https://developer.tesla.com/request" target="_blank" rel="noopener">developer.tesla.com</a> avec ton compte Tesla (e-mail vérifié et double authentification activée).</li><li>N'ajoute pas de moyen de paiement : sans carte, Tesla suspend l'accès au lieu de facturer.</li><li>Type d'autorisation : <b>Authorization Code and Machine-to-Machine</b>.</li><li>Colle les deux adresses ci-dessous.</li><li>Coche <b>Vehicle Information</b> et <b>Vehicle Location</b>, rien d'autre.</li></ol>
+      <ol><li>Ouvre <a href="https://developer.tesla.com/request" target="_blank" rel="noopener">developer.tesla.com</a> avec ton compte Tesla (e-mail vérifié et double authentification activée).</li><li>N'ajoute pas de moyen de paiement : sans carte, Tesla suspend l'accès au lieu de facturer.</li><li>Donne à l'application un nom unique, par exemple « Carnet EV 4821 » : Tesla refuse les noms déjà pris.</li><li>Type d'autorisation : <b>Authorization Code and Machine-to-Machine</b>.</li><li>Colle les deux adresses ci-dessous.</li><li>Coche <b>Vehicle Information</b> et <b>Vehicle Location</b>, rien d'autre.</li></ol>
       ${copy("Allowed Origin URL", `${s.origin}/`)}${copy("Allowed Redirect URI", s.redirect)}</div>
       <form class="card" id="f"><b>2. Colle tes identifiants</b><p class="muted small">Dans View Details, puis Credentials & APIs.</p>
       <label>Client ID<input name="clientId" autocapitalize="off" autocomplete="off" spellcheck="false" value="${esc(s.clientId || "")}" required></label><label>Client Secret<input name="clientSecret" type="password" autocomplete="off" required></label>
